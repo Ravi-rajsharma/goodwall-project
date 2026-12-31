@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <meta name="theme-color" content="#f8f5ee">
+        <title>Curiosity Club — little facts, big wonder</title>
+        <style>
+            :root {
+                color-scheme: light;
+                --ink: #242b35;
+                --muted: #737b80;
+                --paper: #f8f5ee;
+                --card: #fffefa;
+                --orange: #f2764b;
+                --orange-dark: #df5e36;
+                --mint: #c9e8d8;
+                --line: #e8e4db;
+                --serif: Georgia, "Times New Roman", serif;
+                --sans: "Trebuchet MS", Arial, sans-serif;
+            }
+
+            * {
+                box-sizing: border-box;
+            }
+
+            body {
+                min-width: 320px;
+                min-height: 100vh;
+                margin: 0;
+                overflow-x: hidden;
+                background:
+                    radial-gradient(ellipse at 86% 16%, rgba(201, 232, 216, 0.45), transparent 28rem),
+                    var(--paper);
+                color: var(--ink);
+                font-family: var(--sans);
+            }
+
+            button,
+            select {
+                font: inherit;
+            }
+
+            button:focus-visible,
+            select:focus-visible {
+                outline: 3px solid #253f77;
+                outline-offset: 4px;
+            }
+
+            .sr-only {
+                position: absolute;
+                width: 1px;
+                height: 1px;
+                overflow: hidden;
+                clip: rect(0, 0, 0, 0);
+                white-space: nowrap;
+                clip-path: inset(50%);
+            }
+
+            .page {
+                width: min(1120px, calc(100% - 48px));
+                margin: 0 auto;
+            }
+
+            .topbar {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                padding: 27px 0;
+                border-bottom: 1px solid rgba(36, 43, 53, 0.1);
+            }
+
+            .brand {
+                display: inline-flex;
+                align-items: center;
+                gap: 10px;
+                color: var(--ink);
+                font-size: 15px;
+                font-weight: 800;
+                letter-spacing: -0.3px;
+                text-decoration: none;
+            }
+
+            .brand-mark {
+                display: grid;
+                width: 34px;
+                height: 34px;
+                place-items: center;
+                border-radius: 12px;
+                background: var(--orange);
+                color: white;
+                font-size: 18px;
+                transform: rotate(-8deg);
+            }
+
+            .top-note {
+                color: var(--muted);
+                font-size: 12px;
+                letter-spacing: 1.1px;
+                text-transform: uppercase;
+            }
+
+            main {
+                padding: 70px 0 42px;
+            }
+
+            .intro {
+                max-width: 690px;
+                margin: 0 auto 38px;
+                text-align: center;
+            }
+
+            .eyebrow {
+                display: inline-flex;
+                align-items: center;
+                gap: 8px;
+                margin: 0 0 15px;
+                color: var(--orange-dark);
+                font-size: 12px;
+                font-weight: 800;
+                letter-spacing: 1.7px;
+                text-transform: uppercase;
+            }
+
+            .eyebrow::before,
+            .eyebrow::after {
+                width: 20px;
+                height: 1px;
+                background: currentColor;
+                content: "";
+            }
+
+            h1 {
+                margin: 0;
+                font-family: var(--serif);
+                font-size: clamp(42px, 7vw, 76px);
+                font-weight: 500;
+                letter-spacing: -3.2px;
+                line-height: 0.98;
+            }
+
+            h1 span {
+                color: var(--orange);
+                font-style: italic;
+            }
+
+            .intro-copy {
+                margin: 18px 0 0;
+                color: var(--muted);
+                font-size: 15px;
+                line-height: 1.7;
+            }
+
+            .fact-layout {
+                display: grid;
+                grid-template-columns: minmax(0, 1fr) 235px;
+                align-items: stretch;
+                gap: 20px;
+                max-width: 900px;
+                margin: 0 auto;
+            }
+
+            .fact-card {
+                position: relative;
+                display: flex;
+                min-height: 365px;
+                flex-direction: column;
+                justify-content: space-between;
+                overflow: hidden;
+                padding: 30px 34px 26px;
+                border: 1px solid rgba(36, 43, 53, 0.07);
+                border-radius: 25px;
+                background: var(--card);
+                box-shadow: 0 16px 45px rgba(48, 48, 36, 0.07);
+                isolation: isolate;
+            }
+
+            .fact-card::before {
+                position: absolute;
+                z-index: -1;
+                top: -88px;
+                right: -66px;
+                width: 245px;
+                height: 245px;
+                border: 1px solid rgba(242, 118, 75, 0.12);
+                border-radius: 50%;
+                box-shadow: 0 0 0 25px rgba(242, 118, 75, 0.035), 0 0 0 50px rgba(242, 118, 75, 0.025);
+                content: "";
+            }
+
+            .card-top,
+            .card-actions,
+            .card-bottom {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 12px;
+            }
+
+            .fact-number,
+            .category-tag {
+                color: var(--muted);
+                font-size: 11px;
+                font-weight: 700;
+                letter-spacing: 1.1px;
+                text-transform: uppercase;
+            }
+
+            .category-tag {
+                padding: 8px 11px;
+                border-radius: 999px;
+                background: #f5eee5;
+                color: #966442;
+                letter-spacing: 0.7px;
+            }
+
+            .fact-emoji {
+                display: grid;
+                width: 78px;
+                height: 78px;
+                margin: 23px 0 15px;
+                place-items: center;
+                border-radius: 25px;
+                background: var(--mint);
+                font-size: 39px;
+                transform: rotate(-5deg);
+                transition: transform 240ms ease;
+            }
+
+            .fact-card:hover .fact-emoji {
+                transform: rotate(5deg) scale(1.05);
+            }
+
+            .fact-text {
+                max-width: 620px;
+                margin: 0 0 24px;
+                font-family: var(--serif);
+                font-size: clamp(25px, 3.2vw, 36px);
+                letter-spacing: -0.8px;
+                line-height: 1.28;
+            }
+
+            .card-bottom {
+                padding-top: 17px;
+                border-top: 1px solid var(--line);
+            }
+
+            .card-actions {
+                justify-content: flex-start;
+            }
+
+            .action-button {
+                display: inline-flex;
+                min-height: 40px;
+                align-items: center;
+                justify-content: center;
+                gap: 7px;
+                padding: 0 12px;
+                border: 1px solid var(--line);
+                border-radius: 12px;
+                background: transparent;
+                color: var(--ink);
+                cursor: pointer;
+                font-size: 12px;
+                font-weight: 700;
+                transition: background 160ms ease, border-color 160ms ease, transform 160ms ease;
+            }
+
+            .action-button:hover {
+                transform: translateY(-2px);
+                border-color: #d7d0c3;
+                background: #f9f6ef;
+            }
+
+            .action-button.is-saved {
+                border-color: #f4cbbd;
+                background: #fff1eb;
+                color: #c85331;
+            }
+
+            .side-panel {
+                display: flex;
+                flex-direction: column;
+                justify-content: space-between;
+                gap: 18px;
+            }
+
+            .filter-card,
+            .surprise-card {
+                padding: 22px;
+                border-radius: 22px;
+            }
+
+            .filter-card {
+                border: 1px solid rgba(36, 43, 53, 0.07);
+                background: rgba(255, 254, 250, 0.84);
+            }
+
+            .panel-label {
+                margin: 0 0 13px;
+                color: var(--muted);
+                font-size: 10px;
+                font-weight: 800;
+                letter-spacing: 1.3px;
+                text-transform: uppercase;
+            }
+
+            .category-select {
+                width: 100%;
+                min-height: 45px;
+                padding: 0 12px;
+                border: 1px solid var(--line);
+                border-radius: 12px;
+                background: var(--card);
+                color: var(--ink);
+                cursor: pointer;
+                font-size: 13px;
+                font-weight: 700;
+            }
+
+            .surprise-card {
+                position: relative;
+                overflow: hidden;
+                background: #253f3b;
+                color: white;
+            }
+
+            .surprise-card::after {
+                position: absolute;
+                right: -22px;
+                bottom: -34px;
+                font-size: 102px;
+                opacity: 0.12;
+                content: "✦";
+                transform: rotate(15deg);
+            }
+
+            .surprise-card .panel-label {
+                color: #b7d9c8;
+            }
+
+            .surprise-card h2 {
+                position: relative;
+                z-index: 1;
+                margin: 0 0 9px;
+                font-family: var(--serif);
+                font-size: 25px;
+                font-weight: 500;
+                line-height: 1.15;
+            }
+
+            .surprise-card p:not(.panel-label) {
+                position: relative;
+                z-index: 1;
+                margin: 0 0 18px;
+                color: #d0ded8;
+                font-size: 12px;
+                line-height: 1.6;
+            }
+
+            .next-button {
+                position: relative;
+                z-index: 1;
+                display: flex;
+                width: 100%;
+                min-height: 47px;
+                align-items: center;
+                justify-content: center;
+                gap: 9px;
+                border: 0;
+                border-radius: 13px;
+                background: var(--orange);
+                color: white;
+                cursor: pointer;
+                font-size: 13px;
+                font-weight: 800;
+                transition: background 160ms ease, transform 160ms ease;
+            }
+
+            .next-button:hover {
+                transform: translateY(-2px);
+                background: var(--orange-dark);
+            }
+
+            .status {
+                min-height: 18px;
+                margin: 12px 0 0;
+                color: var(--muted);
+                font-size: 11px;
+                text-align: center;
+            }
+
+            .footer {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 8px;
+                padding: 27px 0 30px;
+                color: var(--muted);
+                font-size: 12px;
+            }
+
+            .footer span {
+                color: var(--orange);
+            }
+
+            .fact-card.is-changing .fact-emoji {
+                animation: pop-in 300ms ease;
+            }
+
+            @keyframes pop-in {
+                0% { opacity: 0.4; transform: scale(0.82) rotate(-12deg); }
+                100% { opacity: 1; transform: scale(1) rotate(-5deg); }
+            }
+
+            @media (max-width: 700px) {
+                .page {
+                    width: min(100% - 32px, 520px);
+                }
+
+                .topbar {
+                    padding: 20px 0;
+                }
+
+                .top-note {
+                    font-size: 9px;
+                    letter-spacing: 0.6px;
+                }
+
+                main {
+                    padding-top: 52px;
+                }
+
+                .intro {
+                    margin-bottom: 28px;
+                }
+
+                h1 {
+                    letter-spacing: -2px;
+                }
+
+                .intro-copy {
+                    font-size: 14px;
+                }
+
+                .fact-layout {
+                    grid-template-columns: 1fr;
+                }
+
+                .fact-card {
+                    min-height: 350px;
+                    padding: 24px 22px 20px;
+                }
+
+                .side-panel {
+                    display: grid;
+                    grid-template-columns: 1fr 1fr;
+                }
+
+                .filter-card,
+                .surprise-card {
+                    padding: 18px;
+                }
+
+                .surprise-card h2 {
+                    font-size: 21px;
+                }
+            }
+
+            @media (max-width: 430px) {
+                .side-panel {
+                    grid-template-columns: 1fr;
+                }
+
+                .card-bottom {
+                    align-items: flex-start;
+                    flex-direction: column;
+                }
+
+                .fact-number {
+                    font-size: 10px;
+                }
+            }
+
+            @media (prefers-reduced-motion: reduce) {
+                *,
+                *::before,
+                *::after {
+                    scroll-behavior: auto !important;
+                    animation-duration: 0.01ms !important;
+                    animation-iteration-count: 1 !important;
+                    transition-duration: 0.01ms !important;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <div class="page">
+            <header class="topbar">
+                <a class="brand" href="#" aria-label="Curiosity Club home">
+                    <span class="brand-mark" aria-hidden="true">✦</span>
+                    curiosity club
+                </a>
+                <span class="top-note">A tiny pause for your brain</span>
+            </header>
+
+            <main>
+                <section class="intro" aria-labelledby="page-title">
+                    <p class="eyebrow">Your daily dose of wonder</p>
+                    <h1 id="page-title">Oh, that's 
+                        <span>curious.</span>
+                    </h1>
+                    <p class="intro-copy">A little fact can take you a long way.
+                        <br>Pick a topic, meet a new idea, and keep wondering.
+                    </p>
+                </section>
+
+                <section class="fact-layout" aria-label="Random fact explorer">
+                    <article class="fact-card" id="fact-card" aria-live="polite">
+                        <div class="card-top">
+                            <span class="fact-number" id="fact-number">FACT 01 / 12</span>
+                            <span class="category-tag" id="fact-category">Nature</span>
+                        </div>
+                        <div>
+                            <div class="fact-emoji" id="fact-emoji" aria-hidden="true">🍯</div>
+                            <p class="fact-text" id="fact-text">Loading a curious little fact...</p>
+                        </div>
+                        <div class="card-bottom">
+                            <span class="fact-number">Tuck this one away for later</span>
+                            <div class="card-actions">
+                                <button class="action-button" id="save-button" type="button" aria-pressed="false">
+                                    <span aria-hidden="true">♡</span> Save
+                                </button>
+                                <button class="action-button" id="copy-button" type="button">
+                                    <span aria-hidden="true">⧉</span> Copy
+                                </button>
+                            </div>
+                        </div>
+                    </article>
+
+                    <aside class="side-panel">
+                        <div class="filter-card">
+                            <p class="panel-label">Choose your rabbit hole</p>
+                            <label class="sr-only" for="category-select">Choose a fact category</label>
+                            <select class="category-select" id="category-select">
+                                <option value="all">🌈 A little bit of everything</option>
+                                <option value="nature">🌿 Nature</option>
+                                <option value="animals">🐾 Animals</option>
+                                <option value="space">🪐 Space</option>
+                                <option value="science">🔬 Science</option>
+                                <option value="history">🏛️ History</option>
+                            </select>
+                        </div>
+
+                        <div class="surprise-card">
+                            <p class="panel-label">Curiosity looks good on you</p>
+                            <h2>One more
+                                <br>won't hurt.
+                            </h2>
+                            <p>There's always something new to discover.</p>
+                            <button class="next-button" id="next-button" type="button">
+                                Surprise me <span aria-hidden="true">↗</span>
+                            </button>
+                            <p class="status" id="status" role="status" aria-live="polite"></p>
+                        </div>
+                    </aside>
+                </section>
+            </main>
+
+            <footer class="footer">
+                Made for curious minds <span aria-hidden="true">✦</span> Keep asking why.
+            </footer>
+        </div>
+
+        <script>
+            const facts = [
+                { 
+                    category: "Nature", 
+                    group: "nature", 
+                    emoji: "🍯", 
+                    text: "Honey can stay edible for thousands of years when it's sealed and stored properly." 
+                },
+                { 
+                    category: "Animals", 
+                    group: "animals", 
+                    emoji: "🐙", 
+                    text: "An octopus has three hearts—and two of them stop beating while it swims." 
+                },
+                { 
+                    category: "Space", 
+                    group: "space", 
+                    emoji: "🪐", 
+                    text: "A day on Venus is longer than its year: it takes Venus longer to spin once than to orbit the Sun." 
+                },
+                { 
+                    category: "Science", 
+                    group: "science", 
+                    emoji: "🍌", 
+                    text: "Botanically speaking, a banana is a berry. A strawberry isn't." 
+                },
+                { 
+                    category: "Nature", 
+                    group: "nature", 
+                    emoji: "🦈", 
+                    text: "Sharks have been around longer than trees; their earliest ancestors lived over 400 million years ago." 
+                },
+                { 
+                    category: "Science", 
+                    group: "science", 
+                    emoji: "⚡", 
+                    text: "A lightning bolt can heat the air around it to temperatures hotter than the surface of the Sun." 
+                },
+                { 
+                    category: "Animals", 
+                    group: "animals", 
+                    emoji: "🧊", 
+                    text: "Wombats make cube-shaped poop, which helps keep it from rolling away when they mark their territory." 
+                },
+                { 
+                    category: "History", 
+                    group: "history", 
+                    emoji: "🎓", 
+                    text: "The University of Oxford was already teaching students before the Aztec Empire began." 
+                },
+                { 
+                    category: "Animals", 
+                    group: "animals", 
+                    emoji: "🐨", 
+                    text: "Koalas have fingerprints so similar to humans' that they can be difficult to tell apart at a glance." 
+                },
+                { 
+                    category: "Space", 
+                    group: "space", 
+                    emoji: "🌌", 
+                    text: "The Milky Way and Andromeda galaxies are moving toward each other and are expected to merge billions of years from now." 
+                },
+                { 
+                    category: "Nature", 
+                    group: "nature", 
+                    emoji: "🌳", 
+                    text: "Some trees communicate stress signals to nearby trees through underground fungal networks." 
+                },
+                { 
+                    category: "Science", 
+                    group: "science", 
+                    emoji: "🧠", 
+                    text: "Your brain uses roughly one-fifth of your body's energy, even though it makes up only a small fraction of your weight." 
+                }
+            ];
+
+            const card = document.getElementById("fact-card");
+            const number = document.getElementById("fact-number");
+            const category = document.getElementById("fact-category");
+            const emoji = document.getElementById("fact-emoji");
+            const text = document.getElementById("fact-text");
+            const select = document.getElementById("category-select");
+            const saveButton = document.getElementById("save-button");
+            const copyButton = document.getElementById("copy-button");
+            const status = document.getElementById("status");
+            let currentFact;
+            let savedFacts = new Set();
+
+            function getVisibleFacts() {
+                const selectedCategory = select.value;
+                return selectedCategory === "all"
+                    ? facts
+                    : facts.filter((fact) => fact.group === selectedCategory);
+            }
+
+            function showRandomFact() {
+                const availableFacts = getVisibleFacts();
+                const choices = availableFacts.length > 1
+                    ? availableFacts.filter((fact) => fact !== currentFact)
+                    : availableFacts;
+                currentFact = choices[Math.floor(Math.random() * choices.length)];
+                const position = facts.indexOf(currentFact) + 1;
+
+                number.textContent = `FACT ${String(position).padStart(2, "0")} / ${String(facts.length).padStart(2, "0")}`;
+                category.textContent = currentFact.category;
+                emoji.textContent = currentFact.emoji;
+                text.textContent = currentFact.text;
+                updateSaveButton();
+                status.textContent = "";
+                card.classList.remove("is-changing");
+                void card.offsetWidth;
+                card.classList.add("is-changing");
+            }
+
+            function updateSaveButton() {
+                const isSaved = savedFacts.has(currentFact);
+                saveButton.classList.toggle("is-saved", isSaved);
+                saveButton.setAttribute("aria-pressed", String(isSaved));
+                saveButton.innerHTML = isSaved
+                    ? '<span aria-hidden="true">♥</span> Saved'
+                    : '<span aria-hidden="true">♡</span> Save';
+            }
+
+            document.getElementById("next-button").addEventListener("click", showRandomFact);
+            select.addEventListener("change", showRandomFact);
+
+            saveButton.addEventListener("click", () => {
+                if (savedFacts.has(currentFact)) {
+                    savedFacts.delete(currentFact);
+                    status.textContent = "Removed from your saved facts.";
+                } else {
+                    savedFacts.add(currentFact);
+                    status.textContent = "Saved for your next curious moment!";
+                }
+                updateSaveButton();
+            });
+
+            copyButton.addEventListener("click", async () => {
+                try {
+                    await navigator.clipboard.writeText(currentFact.text);
+                    status.textContent = "Fact copied to your clipboard!";
+                } catch (error) {
+                    status.textContent = "Clipboard access isn't available here. You can select and copy the fact text.";
+                }
+            });
+
+            showRandomFact();
+        </script>
+    </body>
+</html>
